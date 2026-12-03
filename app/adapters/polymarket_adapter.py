@@ -115,7 +115,10 @@ def _fetch_winner_by_condition_id(condition_id: str) -> Optional[str]:
     try:
         r = requests.get(
             f"{_GAMMA_API}/markets",
-            params={"condition_id": condition_id},
+            # Gamma silently ignores `condition_id` (singular) and returns 20 unrelated markets;
+            # `condition_ids` matches, but only closed markets unless closed=true is passed (an open
+            # market then returns [] -> None -> the caller's slug fallback). Verified 2026-12-03.
+            params={"condition_ids": condition_id, "closed": "true"},
             timeout=8,
         )
         r.raise_for_status()
